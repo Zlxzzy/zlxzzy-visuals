@@ -1,0 +1,20 @@
+name: inspect
+on:
+  push:
+    branches: [dev]
+    paths: ['.github/workflows/inspect.yml', 'ci/classes.txt']
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11' }
+      - run: gradle compileJava
+      - name: signatures
+        run: |
+          JARS=$(find . ~/.gradle/caches/fabric-loom -name '*.jar' -path '*yarn*' -name '*minecraft*' | tr '\n' ':')
+          echo "$JARS"
+          javap -p -classpath "$JARS" $(cat ci/classes.txt)
